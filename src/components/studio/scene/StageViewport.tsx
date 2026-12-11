@@ -5,11 +5,13 @@ import { useCallback, useRef, useState } from "react";
 import { NeutralToneMapping } from "three";
 import { useStudioStore } from "@/store";
 import { NAIL_IDS } from "@/store/types";
+import { isPaintTab } from "../ui";
 import { CameraRig } from "./CameraRig";
 import { ContextWatcher, FirstFrame } from "./CanvasWatchers";
 import { DisplayStand } from "./DisplayStand";
 import { CAMERA_FOV, framing } from "./layout";
 import { NailModel } from "./NailModel";
+import { PaintInput } from "./PaintInput";
 import { ProbePublisher } from "./ProbePublisher";
 import type { NailRegistry } from "./registry";
 import { type StageFailure, StageError, StageErrorBoundary, StageLoading } from "./StageStatus";
@@ -37,6 +39,7 @@ export function StageViewport() {
   const [generation, setGeneration] = useState(0);
   const [registry] = useState<NailRegistry>(() => new Map());
   const rotateMode = useStudioStore((s) => s.rotateMode);
+  const painting = useStudioStore((s) => isPaintTab(s.activeTab));
   const surfaceRef = useRef<HTMLDivElement>(null);
   useRotateDrag(surfaceRef);
 
@@ -57,7 +60,7 @@ export function StageViewport() {
     >
       <div
         ref={surfaceRef}
-        className={`absolute inset-0 ${rotateMode ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`absolute inset-0 ${rotateMode ? "cursor-grab active:cursor-grabbing" : painting ? "cursor-crosshair" : ""}`}
       >
         {!failure && (
           <StageErrorBoundary onError={failToStart}>
@@ -72,6 +75,7 @@ export function StageViewport() {
                 <NailModel key={id} id={id} registry={registry} />
               ))}
               <CameraRig />
+              <PaintInput registry={registry} />
               <ProbePublisher registry={registry} />
               <FirstFrame onFirstFrame={showFirstFrame} />
               <ContextWatcher onLost={loseContext} onRestored={restoreContext} onGone={giveUp} />

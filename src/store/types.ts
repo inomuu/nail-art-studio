@@ -1,4 +1,6 @@
 import type { NailParams, ParamKey, ShapeId } from "@/lib/nail/types";
+import type { BrushId, BrushSettingKey, BrushSettings } from "@/lib/paint/brushes";
+import type { StrokePatch } from "@/lib/paint/surface";
 
 export const NAIL_IDS = [0, 1, 2, 3, 4] as const;
 export type NailId = (typeof NAIL_IDS)[number];
@@ -68,6 +70,55 @@ export interface ToolsSlice {
   panelCollapsed: boolean;
   setActiveTab(tab: TabId): void;
   setPanelCollapsed(collapsed: boolean): void;
+  brush: BrushId;
+  /** Each brush remembers its own settings. */
+  brushSettings: Record<BrushId, BrushSettings>;
+  /** `#rrggbb`. */
+  brushColor: string;
+  /** Second colour of the gradient brush. */
+  gradientColor: string;
+  setBrush(brush: BrushId): void;
+  /** Changes a setting of the current brush, clamped to its range. */
+  setBrushSetting(key: BrushSettingKey, value: number): void;
+  /** Ignores anything that is not a hex colour. */
+  setBrushColor(color: string): void;
+  setGradientColor(color: string): void;
+}
+
+export const MAX_LAYERS = 8;
+
+/** A paint layer's settings. Its pixels live in the layer registry, outside the store. */
+export interface LayerMeta {
+  id: string;
+  name: string;
+  visible: boolean;
+  opacity: number;
+}
+
+export interface NailPaint {
+  /** Bottom to top. Never empty. */
+  layers: readonly LayerMeta[];
+  activeLayerId: string;
+  /** Bumped on every change to the layers or their pixels (once per stroke, never per dab). */
+  revision: number;
+}
+
+/** Everything here except `selectLayer` is undoable. Calls that would change nothing add no history. */
+export interface PaintSlice {
+  paint: Record<NailId, NailPaint>;
+  /** Adds an empty layer above the active one and selects it; ignored at MAX_LAYERS. */
+  addLayer(id: NailId): void;
+  selectLayer(id: NailId, layerId: string): void;
+  /** `delta` +1 moves towards the top, -1 towards the bottom. */
+  moveLayer(id: NailId, layerId: string, delta: 1 | -1): void;
+  /** The last layer cannot be removed. */
+  removeLayer(id: NailId, layerId: string): void;
+  setLayerVisible(id: NailId, layerId: string, visible: boolean): void;
+  /** Consecutive changes merge into one history entry until `sealHistory()`. */
+  setLayerOpacity(id: NailId, layerId: string, opacity: number): void;
+  commitStroke(id: NailId, layerId: string, patch: StrokePatch): void;
+  clearNail(id: NailId): void;
+  clearAll(): void;
 }
 
 /** A reversible edit. Later slices (paint, material, decorations) push their own commands. */
@@ -92,4 +143,4 @@ export interface HistorySlice {
   clearHistory(): void;
 }
 
-export type StudioState = SceneSlice & NailsSlice & ToolsSlice & HistorySlice;
+export type StudioState = SceneSlice & NailsSlice & ToolsSlice & PaintSlice & HistorySlice;

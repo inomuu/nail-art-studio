@@ -1,6 +1,7 @@
 import { type ButtonHTMLAttributes, useState } from "react";
 import { useStudioStore } from "@/store";
 import { BACKGROUND_IDS, NAIL_IDS, type EditorMode } from "@/store/types";
+import { ClearMenu } from "./ClearMenu";
 import { Icon, type IconName } from "./icons";
 import { BACKGROUNDS, NAIL_NAMES } from "./ui";
 
@@ -178,8 +179,7 @@ export function CanvasControls() {
         <div className="justify-self-end md:order-3">
           <div className={CARD}>
             <BackgroundSelector />
-            {/* Clearing arrives with painting: there is nothing to clear yet. */}
-            <RoundButton icon="clear" label="Clear" disabled title="Clear: coming soon" />
+            <ClearMenu />
           </div>
         </div>
       </div>

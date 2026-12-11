@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createHistorySlice } from "./history";
 import { createNailsSlice } from "./nailsSlice";
+import { createPaintSlice } from "./paintSlice";
 import { createSceneSlice } from "./sceneSlice";
 import { createToolsSlice } from "./toolsSlice";
 import type { StudioState } from "./types";
@@ -13,6 +14,7 @@ export function createStudioStore() {
     ...createSceneSlice(...args),
     ...createNailsSlice(...args),
     ...createToolsSlice(...args),
+    ...createPaintSlice(...args),
     ...createHistorySlice(...args),
   }));
 }

@@ -11,6 +11,7 @@ import {
   TAB_LABELS,
 } from "@/components/studio/ui";
 import { DEFAULT_PARAMS, SHAPE_IDS } from "@/lib/nail/types";
+import { BRUSH_IDS, BRUSHES } from "@/lib/paint/brushes";
 import { BACKGROUND_IDS, NAIL_IDS, TAB_IDS } from "@/store/types";
 
 const chord = (patch: Partial<KeyChord>): KeyChord => ({
@@ -82,11 +83,23 @@ describe("editor shell content", () => {
   });
 
   it("previews every later tab with distinct items", () => {
-    expect(Object.keys(PLACEHOLDER_ITEMS)).toEqual(TAB_IDS.filter((id) => id !== "shapes"));
+    expect(Object.keys(PLACEHOLDER_ITEMS)).toEqual(TAB_IDS.filter((id) => id !== "shapes" && id !== "brushes"));
     for (const items of Object.values(PLACEHOLDER_ITEMS)) {
       expect(items.length).toBeGreaterThanOrEqual(7);
       expect(new Set(items).size).toBe(items.length);
     }
+  });
+
+  it("offers the seven requested brushes in the built Brushes tab", () => {
+    expect(BRUSH_IDS.map((id) => BRUSHES[id].label)).toEqual([
+      "Normal",
+      "Fine liner",
+      "Soft",
+      "Glitter",
+      "Gradient",
+      "Dotting tool",
+      "Eraser",
+    ]);
   });
 });
 

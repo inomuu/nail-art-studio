@@ -1,4 +1,5 @@
 import type { StateCreator } from "zustand";
+import { finishActiveStroke } from "@/lib/paint/activeStroke";
 import { HISTORY_LIMIT, type Command, type HistorySlice, type StudioState } from "./types";
 
 export type HistoryState = Pick<HistorySlice, "past" | "future" | "mergeOpen">;
@@ -51,12 +52,14 @@ export const createHistorySlice: StateCreator<StudioState, [], [], HistorySlice>
     set(pushCommand(get(), command));
   },
   undo() {
+    finishActiveStroke();
     const step = undoStep(get());
     if (!step) return;
     step.command.revert();
     set(step.history);
   },
   redo() {
+    finishActiveStroke();
     const step = redoStep(get());
     if (!step) return;
     step.command.apply();

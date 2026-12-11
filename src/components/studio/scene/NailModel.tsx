@@ -2,14 +2,15 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { Group, Mesh } from "three";
+import { acceleratedRaycast } from "three-mesh-bvh";
 import { createNailGeometry } from "@/lib/nail/geometry";
 import { useStudioStore } from "@/store";
 import type { NailId } from "@/store/types";
 import { type Extents, NAIL_LEAN, nailCenterY, nailX, SINGLE_CENTER } from "./layout";
 import type { NailRegistry } from "./registry";
+import { usePaintTexture } from "./usePaintTexture";
 import { useSelectOnClick } from "./useSelectOnClick";
 
-const POLISH = "#dc9f94";
 const UNDERSIDE = "#ead2c6";
 
 /**
@@ -33,6 +34,7 @@ export const NailModel = memo(function NailModel({ id, registry }: { id: NailId;
     return { geometry: created, extents: bounds, depthCenter: middle };
   }, [shape, length, width, curvature, tipShape, thickness]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  const paint = usePaintTexture(id, shape, nail.params);
 
   const anchorRef = useRef<Group>(null);
   const rotatorRef = useRef<Group>(null);
@@ -74,12 +76,15 @@ export const NailModel = memo(function NailModel({ id, registry }: { id: NailId;
             geometry={geometry}
             position-z={-depthCenter}
             userData={{ shape }}
+            // Uses the bounds tree that painting builds on the geometry.
+            raycast={acceleratedRaycast}
             // Hidden objects are still hit by raycasts, so they get no handler.
             onClick={shown ? select : undefined}
           >
             <meshPhysicalMaterial
               attach="material-0"
-              color={POLISH}
+              // The polish colour is the base of the paint texture.
+              map={paint}
               roughness={0.24}
               clearcoat={1}
               clearcoatRoughness={0.05}

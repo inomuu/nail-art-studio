@@ -34,6 +34,10 @@ const PATHS = {
   ),
   clear: <path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7" />,
   collapse: <path d="m6 9 6 6 6-6" />,
+  hidden: <path d="M4 4l16 16M9.5 6.4C10.3 6.1 11.1 6 12 6c5.8 0 9 6 9 6s-.9 1.7-2.6 3.3M6.3 7.9C4.2 9.6 3 12 3 12s3.2 6 9 6c1.3 0 2.5-.3 3.5-.8" />,
+  up: <path d="m6 15 6-6 6 6" />,
+  down: <path d="m6 9 6 6 6-6" />,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

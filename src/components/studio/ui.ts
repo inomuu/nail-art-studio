@@ -21,6 +21,9 @@ export const TAB_LABELS: Record<TabId, string> = {
   materials: "Materials",
 };
 
+/** With these tool tabs open, a drag that starts on a nail paints it. */
+export const isPaintTab = (tab: TabId): boolean => tab === "brushes" || tab === "colors";
+
 const CHECKER = "repeating-conic-gradient(#e9e4da 0% 25%, #fffdf9 0% 50%) 0 0 / 20px 20px";
 
 /** CSS backgrounds painted behind the transparent 3D canvas. */

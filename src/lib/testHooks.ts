@@ -11,6 +11,14 @@ export interface StudioProbe {
   /** Applied world-space rotation of a nail's user rotation group [x, y, z] radians. */
   nailRotation(nailId: number): [number, number, number] | null;
   shapeOf(nailId: number): ShapeId;
+  /** Fingerprint of a nail's paint texture. */
+  paintSignature(nailId: number): string;
+  /** Colour [r, g, b] of a nail's paint texture at a UV. */
+  paintColorAt(nailId: number, u: number, v: number): [number, number, number];
+  /** How many times a nail's paint texture has been recomposited for upload. */
+  textureUploads(nailId: number): number;
+  /** The paintable nail surface under a page point, or null. */
+  surfaceAt(x: number, y: number): { nailId: number; u: number; v: number } | null;
 }
 
 declare global {

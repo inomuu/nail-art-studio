@@ -3,7 +3,7 @@ import { TAB_LABELS } from "../ui";
 import { PLACEHOLDER_ITEMS } from "./placeholders";
 
 /** Preview of what a later slice puts in this tab. The cards are inert. */
-export function PlaceholderTab({ tab }: { tab: Exclude<TabId, "shapes"> }) {
+export function PlaceholderTab({ tab }: { tab: Exclude<TabId, "shapes" | "brushes"> }) {
   return (
     <div>
       <p className="mb-2 text-xs text-ink-soft">{TAB_LABELS[tab]}: coming soon.</p>
