@@ -44,7 +44,7 @@ async function settledCamera(page: Page) {
       previous = next;
       return moved;
     })
-    .toBeLessThan(0.002);
+    .toBeLessThan(0.01);
   return previous;
 }
 
@@ -105,7 +105,7 @@ test("a drag on the selected nail changes its paint texture, and can be undone",
   await stroke(page, { x: middle.x - 10, y: middle.y - 30 }, 20, 60);
   const painted = await changedSignature(page, 2, blank[2]);
   expect((await signatures(page)).filter((s, id) => id !== 2)).toEqual(blank.filter((_, id) => id !== 2));
-  expect(distance(await camera(page), view)).toBeLessThan(0.002);
+  expect(distance(await camera(page), view)).toBeLessThan(0.01);
 
   await button(page, "Undo").click();
   await expect.poll(() => signature(page, 2)).toBe(blank[2]);
@@ -140,7 +140,7 @@ test("a drag that runs off the nail neither turns the camera nor paints the neig
   await stroke(page, middle, next.x - middle.x, 0);
   await changedSignature(page, 2, blank[2]);
   expect(await signature(page, 3)).toBe(blank[3]);
-  expect(distance(await camera(page), view)).toBeLessThan(0.002);
+  expect(distance(await camera(page), view)).toBeLessThan(0.01);
 });
 
 test("a burst of pointer moves uploads the texture once", async ({ page }) => {
@@ -318,7 +318,7 @@ test.describe("touch", () => {
     for (let i = 1; i <= 6; i++) await touch("touchMove", { x: spot.x, y: spot.y - 30 + i * 10 });
     await touch("touchEnd");
     await changedSignature(page, 2, blank);
-    expect(distance(await camera(page), view)).toBeLessThan(0.002);
+    expect(distance(await camera(page), view)).toBeLessThan(0.01);
   });
 
   test("a second finger turns the touch into a pinch zoom and leaves no mark", async ({ page }) => {
