@@ -17,6 +17,10 @@ export interface StudioProbe {
   paintColorAt(nailId: number, u: number, v: number): [number, number, number];
   /** How many times a nail's paint texture has been recomposited for upload. */
   textureUploads(nailId: number): number;
+  /** Look of the polished top surface of a mounted nail, or null if it is not mounted. */
+  finishOf(nailId: number): { roughness: number; metalness: number; opacity: number; iridescence: number; sparkle: boolean } | null;
+  /** The accessories mounted on a nail: id, type, centre in page pixels (null if not shown) and the world direction they face. */
+  accessories(nailId: number): { id: string; type: string; screen: { x: number; y: number } | null; facing: [number, number, number] }[];
   /** The paintable nail surface under a page point, or null. */
   surfaceAt(x: number, y: number): { nailId: number; u: number; v: number } | null;
 }

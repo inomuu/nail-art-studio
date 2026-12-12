@@ -3,8 +3,12 @@ import { useStudioStore } from "@/store";
 import { TAB_IDS, type TabId } from "@/store/types";
 import { Icon } from "../icons";
 import { BrushesTab } from "./BrushesTab";
+import { ColorsTab } from "./ColorsTab";
+import { DecorationsTab } from "./DecorationsTab";
+import { MaterialsTab } from "./MaterialsTab";
 import { TAB_LABELS } from "../ui";
 import { PlaceholderTab } from "./PlaceholderTab";
+import { isPlaceholderTab } from "./placeholders";
 import { ShapesTab } from "./ShapesTab";
 
 const tabElementId = (id: TabId) => `tool-tab-${id}`;
@@ -25,6 +29,15 @@ function onTabKey(event: KeyboardEvent, current: TabId) {
   const next = TAB_IDS[target];
   useStudioStore.getState().setActiveTab(next);
   document.getElementById(tabElementId(next))?.focus();
+}
+
+function ActiveTab({ tab }: { tab: TabId }) {
+  if (tab === "shapes") return <ShapesTab />;
+  if (tab === "brushes") return <BrushesTab />;
+  if (tab === "colors") return <ColorsTab />;
+  if (tab === "materials") return <MaterialsTab />;
+  if (tab === "decorations") return <DecorationsTab />;
+  return isPlaceholderTab(tab) ? <PlaceholderTab tab={tab} /> : null;
 }
 
 /**
@@ -85,7 +98,7 @@ export function ToolPanel() {
         // The desktop layout has room for both, so folding only applies below it.
         className={`h-[34dvh] max-h-80 overflow-y-auto overscroll-contain p-3 md:h-60 md:max-h-[34dvh] ${collapsed ? "max-lg:hidden" : ""}`}
       >
-        {activeTab === "shapes" ? <ShapesTab /> : activeTab === "brushes" ? <BrushesTab /> : <PlaceholderTab tab={activeTab} />}
+        <ActiveTab tab={activeTab} />
       </div>
     </section>
   );

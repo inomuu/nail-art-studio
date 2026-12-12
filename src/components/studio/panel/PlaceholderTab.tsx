@@ -1,9 +1,8 @@
-import type { TabId } from "@/store/types";
 import { TAB_LABELS } from "../ui";
-import { PLACEHOLDER_ITEMS } from "./placeholders";
+import { PLACEHOLDER_ITEMS, type PlaceholderTabId } from "./placeholders";
 
 /** Preview of what a later slice puts in this tab. The cards are inert. */
-export function PlaceholderTab({ tab }: { tab: Exclude<TabId, "shapes" | "brushes"> }) {
+export function PlaceholderTab({ tab }: { tab: PlaceholderTabId }) {
   return (
     <div>
       <p className="mb-2 text-xs text-ink-soft">{TAB_LABELS[tab]}: coming soon.</p>

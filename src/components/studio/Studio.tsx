@@ -11,6 +11,7 @@ import { useHistoryShortcuts } from "./useHistoryShortcuts";
 
 export function Studio() {
   const background = useStudioStore((s) => s.background);
+  const lighting = useStudioStore((s) => s.lighting);
   useHistoryShortcuts();
 
   // Phones start on one enlarged nail. Decided once: turning the device keeps the user's choice.
@@ -25,6 +26,7 @@ export function Studio() {
       <main
         className="relative min-h-0 flex-1"
         data-background={background}
+        data-lighting={lighting}
         style={{ background: BACKGROUNDS[background].css }}
       >
         <StageViewport />

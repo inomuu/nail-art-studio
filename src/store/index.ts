@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createDecorSlice } from "./decorSlice";
 import { createHistorySlice } from "./history";
 import { createNailsSlice } from "./nailsSlice";
 import { createPaintSlice } from "./paintSlice";
@@ -15,6 +16,7 @@ export function createStudioStore() {
     ...createNailsSlice(...args),
     ...createToolsSlice(...args),
     ...createPaintSlice(...args),
+    ...createDecorSlice(...args),
     ...createHistorySlice(...args),
   }));
 }

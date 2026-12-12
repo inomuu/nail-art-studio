@@ -21,7 +21,7 @@ export const createNailsSlice: StateCreator<StudioState, [], [], NailsSlice> = (
   }
 
   return {
-    nails: NAIL_IDS.map((id): NailDesign => ({ id, shape: "oval", params: { ...DEFAULT_PARAMS } })),
+    nails: NAIL_IDS.map((id): NailDesign => ({ id, shape: "oval", params: { ...DEFAULT_PARAMS }, finish: "glossy" })),
     setShape(id, shape) {
       const nail = get().nails[id];
       if (nail.shape === shape) return;
@@ -33,6 +33,21 @@ export const createNailsSlice: StateCreator<StudioState, [], [], NailsSlice> = (
       if (nail.params[key] === clamped) return;
       const next = { ...nail, params: { ...nail.params, [key]: clamped } };
       editNail(nail, next, `Change ${key}`, `param:${id}:${key}`);
+    },
+    setFinish(id, finish) {
+      const nail = get().nails[id];
+      if (nail.finish === finish) return;
+      editNail(nail, { ...nail, finish }, "Change finish");
+    },
+    setFinishAll(finish) {
+      const previous = get().nails;
+      if (previous.every((nail) => nail.finish === finish)) return;
+      const next = previous.map((nail) => (nail.finish === finish ? nail : { ...nail, finish }));
+      get().execute({
+        label: "Change finish of all nails",
+        apply: () => set({ nails: next }),
+        revert: () => set({ nails: previous }),
+      });
     },
     applyToAll(sourceId) {
       const previous = get().nails;

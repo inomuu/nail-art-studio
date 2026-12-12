@@ -2,7 +2,7 @@
 
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
-import { Euler, Quaternion, Vector3 } from "three";
+import { Euler, type MeshPhysicalMaterial, Quaternion, Vector3 } from "three";
 import { context2d, createCanvas } from "@/lib/paint/canvas";
 import { surfaceFor } from "@/lib/paint/surface";
 import type { StudioProbe } from "@/lib/testHooks";
@@ -64,6 +64,33 @@ export function ProbePublisher({ registry }: { registry: NailRegistry }) {
         return [red, green, blue];
       },
       textureUploads: (nailId) => surfaceFor(nailId).uploads,
+      finishOf(nailId) {
+        const material = (handle(nailId)?.mesh.material as MeshPhysicalMaterial[] | undefined)?.[0];
+        if (!material) return null;
+        const { roughness, metalness, opacity, iridescence, bumpMap } = material;
+        return { roughness, metalness, opacity, iridescence, sparkle: bumpMap !== null };
+      },
+      accessories(nailId) {
+        const nail = handle(nailId);
+        if (!nail) return [];
+        const { camera, gl } = get();
+        camera.updateMatrixWorld();
+        nail.mesh.updateWorldMatrix(true, true);
+        const rect = gl.domElement.getBoundingClientRect();
+        return nail.mesh.children
+          .filter((child) => child.userData.decorId !== undefined)
+          .map((child) => {
+            const point = child.getWorldPosition(new Vector3()).project(camera);
+            const shown = nail.anchor.visible && point.z >= -1 && point.z <= 1;
+            const facing = new Vector3(0, 0, 1).transformDirection(child.matrixWorld);
+            return {
+              id: child.userData.decorId as string,
+              type: String(child.children[0]?.userData.accessory ?? ""),
+              screen: shown ? { x: rect.left + ((point.x + 1) / 2) * rect.width, y: rect.top + ((1 - point.y) / 2) * rect.height } : null,
+              facing: [facing.x, facing.y, facing.z] as [number, number, number],
+            };
+          });
+      },
       surfaceAt(x, y) {
         const { camera, gl } = get();
         const hit = pickNail(registry, camera, gl.domElement, x, y);

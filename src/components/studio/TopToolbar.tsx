@@ -1,13 +1,13 @@
 import { useRef, useState, type ButtonHTMLAttributes, type Ref } from "react";
 import { Icon, type IconName } from "./icons";
 import { LayersPanel } from "./LayersPanel";
+import { SceneLook } from "./SceneLook";
 
 /** The features behind these buttons arrive with later slices; until then the buttons are inert. */
 const COMING_SOON: { icon: IconName; label: string }[] = [
   { icon: "random", label: "Random" },
   { icon: "preview", label: "Experiment / Preview" },
   { icon: "export", label: "Export" },
-  { icon: "more", label: "More" },
 ];
 
 function ToolbarButton({
@@ -31,6 +31,7 @@ function ToolbarButton({
 
 export function TopToolbar() {
   const [layersOpen, setLayersOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const layersButton = useRef<HTMLButtonElement>(null);
   const closeLayers = () => {
     setLayersOpen(false);
@@ -57,8 +58,20 @@ export function TopToolbar() {
         {COMING_SOON.map((action) => (
           <ToolbarButton key={action.label} {...action} disabled />
         ))}
+        <ToolbarButton icon="more" label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)} />
       </div>
       {layersOpen && <LayersPanel onClose={closeLayers} />}
+      {moreOpen && (
+        <div
+          role="group"
+          aria-label="More settings"
+          onKeyDown={(event) => event.key === "Escape" && setMoreOpen(false)}
+          className="absolute top-full right-2 z-20 mt-2 w-56 rounded-2xl border border-sand bg-cream p-3 shadow-soft"
+        >
+          <h2 className="mb-2 text-xs font-medium text-ink">Background &amp; lighting</h2>
+          <SceneLook />
+        </div>
+      )}
     </header>
   );
 }

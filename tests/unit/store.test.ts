@@ -80,7 +80,7 @@ describe("studio store", () => {
       future: [],
       mergeOpen: false,
     });
-    expect(s().nails).toEqual(NAIL_IDS.map((id) => ({ id, shape: "oval", params: DEFAULT_PARAMS })));
+    expect(s().nails).toEqual(NAIL_IDS.map((id) => ({ id, shape: "oval", params: DEFAULT_PARAMS, finish: "glossy" })));
     for (const id of NAIL_IDS) expect(s().rotations[id]).toEqual({ spin: 0, tilt: 0 });
     const params = [...s().nails, ...setup().s().nails].map((n) => n.params);
     expect(new Set([...params, DEFAULT_PARAMS]).size).toBe(11);
@@ -141,7 +141,7 @@ describe("studio store", () => {
     s().applyToAll(0);
     expect(s().past).toHaveLength(3);
     for (const nail of s().nails) {
-      expect(nail).toEqual({ id: nail.id, shape: "flare", params: before[0].params });
+      expect(nail).toEqual({ id: nail.id, shape: "flare", params: before[0].params, finish: "glossy" });
     }
     expect(new Set(s().nails.map((n) => n.params)).size).toBe(5);
     expect(s().nails[0]).toBe(before[0]);

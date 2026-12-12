@@ -1,9 +1,10 @@
 import { type ButtonHTMLAttributes, useState } from "react";
 import { useStudioStore } from "@/store";
-import { BACKGROUND_IDS, NAIL_IDS, type EditorMode } from "@/store/types";
+import { NAIL_IDS, type EditorMode } from "@/store/types";
 import { ClearMenu } from "./ClearMenu";
 import { Icon, type IconName } from "./icons";
-import { BACKGROUNDS, NAIL_NAMES } from "./ui";
+import { SceneLook } from "./SceneLook";
+import { NAIL_NAMES } from "./ui";
 
 const CARD = "pointer-events-auto flex items-center gap-0.5 rounded-full border border-sand bg-cream/90 p-1 shadow-soft";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-deep";
@@ -114,7 +115,6 @@ function HistoryControls() {
 }
 
 function BackgroundSelector() {
-  const background = useStudioStore((s) => s.background);
   const [open, setOpen] = useState(false);
   return (
     <div
@@ -128,24 +128,11 @@ function BackgroundSelector() {
     >
       {open && (
         <div
+          aria-label="Background and lighting"
           role="group"
-          aria-label="Backgrounds"
-          className="absolute right-0 bottom-full mb-3 grid w-48 grid-cols-4 gap-3 rounded-2xl border border-sand bg-cream p-3 shadow-soft"
+          className="absolute right-0 bottom-full mb-3 w-48 rounded-2xl border border-sand bg-cream p-3 shadow-soft"
         >
-          {BACKGROUND_IDS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-label={BACKGROUNDS[id].label}
-              title={BACKGROUNDS[id].label}
-              aria-pressed={background === id}
-              // Safari does not focus a clicked button, which would blur-close the popover first.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => useStudioStore.getState().setBackground(id)}
-              className={`size-8 rounded-full border border-ink/15 aria-pressed:ring-2 aria-pressed:ring-sky-deep aria-pressed:ring-offset-2 aria-pressed:ring-offset-cream ${FOCUS}`}
-              style={{ background: BACKGROUNDS[id].css }}
-            />
-          ))}
+          <SceneLook />
         </div>
       )}
       <RoundButton

@@ -25,7 +25,7 @@ function ConfirmClear({ target, onClose }: { target: Target; onClose: () => void
         Clear {subject}?
       </h2>
       <p className="mt-2 text-xs leading-relaxed text-ink-soft">
-        All paint and layers on {subject} will be removed. Shapes stay as they are, and Undo brings the paint back.
+        All paint, layers and accessories on {subject} will be removed. Shapes and finishes stay as they are, and Undo brings it all back.
       </p>
       <div className="mt-4 flex justify-end gap-2">
         <button

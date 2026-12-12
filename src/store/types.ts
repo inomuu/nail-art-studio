@@ -1,3 +1,5 @@
+import type { Accessory, AccessoryId } from "@/lib/decor/accessories";
+import type { FinishId } from "@/lib/material/finishes";
 import type { NailParams, ParamKey, ShapeId } from "@/lib/nail/types";
 import type { BrushId, BrushSettingKey, BrushSettings } from "@/lib/paint/brushes";
 import type { StrokePatch } from "@/lib/paint/surface";
@@ -9,10 +11,11 @@ export const HISTORY_LIMIT = 50;
 
 export type EditorMode = "five" | "single";
 
+export const LIGHTING_IDS = ["soft", "bright", "warm", "cool"] as const;
 export const BACKGROUND_IDS = ["white", "ivory", "pink", "blue", "lavender", "gradient", "transparent"] as const;
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
-export type LightingId = "soft" | "bright" | "warm" | "cool";
+export type LightingId = (typeof LIGHTING_IDS)[number];
 
 export const TAB_IDS = ["shapes", "colors", "brushes", "patterns", "decorations", "textures", "materials"] as const;
 export type TabId = (typeof TAB_IDS)[number];
@@ -48,6 +51,7 @@ export interface NailDesign {
   id: NailId;
   shape: ShapeId;
   params: NailParams;
+  finish: FinishId;
 }
 
 export interface NailsSlice {
@@ -62,6 +66,10 @@ export interface NailsSlice {
   setParam(id: NailId, key: ParamKey, value: number): void;
   /** Undoable, one entry: copies shape and params of `sourceId` to all nails. No-op if all already match. */
   applyToAll(sourceId: NailId): void;
+  /** Undoable polish finish of one nail. No-op if it already has it. */
+  setFinish(id: NailId, finish: FinishId): void;
+  /** Undoable, one entry: the same finish on every nail. */
+  setFinishAll(finish: FinishId): void;
 }
 
 export interface ToolsSlice {
@@ -83,7 +91,18 @@ export interface ToolsSlice {
   /** Ignores anything that is not a hex colour. */
   setBrushColor(color: string): void;
   setGradientColor(color: string): void;
+  /** Newest first, at most RECENT_LIMIT. Colours are remembered once chosen, not while a wheel is dragged. */
+  recentColors: readonly string[];
+  /** Saved in this browser (localStorage). */
+  favoriteColors: readonly string[];
+  /** Makes it the shared colour and remembers it as recent. */
+  chooseColor(color: string): void;
+  rememberColor(color: string): void;
+  toggleFavorite(color: string): void;
 }
+
+export const RECENT_LIMIT = 12;
+export const FAVORITE_LIMIT = 48;
 
 export const MAX_LAYERS = 8;
 
@@ -143,4 +162,24 @@ export interface HistorySlice {
   clearHistory(): void;
 }
 
-export type StudioState = SceneSlice & NailsSlice & ToolsSlice & PaintSlice & HistorySlice;
+/** Accessories by nail, attached to the nail surface by UV. Every edit is undoable. */
+export interface DecorSlice {
+  decorations: Record<NailId, readonly Accessory[]>;
+  selectedDecoration: { nailId: NailId; id: string } | null;
+  /** The accessory a tap on a nail will place (touch fallback to drag and drop). */
+  armedAccessory: AccessoryId | null;
+  armAccessory(type: AccessoryId | null): void;
+  selectDecoration(selection: { nailId: NailId; id: string } | null): void;
+  /** Places an accessory in the shared colour and selects it. Returns its id. */
+  addDecoration(nailId: NailId, type: AccessoryId, u: number, v: number): string;
+  /** Position edits merge into one entry until `sealHistory()`. */
+  moveDecoration(nailId: NailId, id: string, u: number, v: number): void;
+  resizeDecoration(nailId: NailId, id: string, size: number): void;
+  rotateDecoration(nailId: NailId, id: string, rotation: number): void;
+  recolorDecoration(nailId: NailId, id: string, color: string): void;
+  /** Copies it slightly aside and selects the copy. Returns the copy's id. */
+  duplicateDecoration(nailId: NailId, id: string): string | null;
+  deleteDecoration(nailId: NailId, id: string): void;
+}
+
+export type StudioState = SceneSlice & NailsSlice & ToolsSlice & PaintSlice & DecorSlice & HistorySlice;

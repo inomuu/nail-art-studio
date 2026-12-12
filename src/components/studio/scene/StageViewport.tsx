@@ -8,6 +8,7 @@ import { NAIL_IDS } from "@/store/types";
 import { isPaintTab } from "../ui";
 import { CameraRig } from "./CameraRig";
 import { ContextWatcher, FirstFrame } from "./CanvasWatchers";
+import { DecorInput } from "./DecorInput";
 import { DisplayStand } from "./DisplayStand";
 import { CAMERA_FOV, framing } from "./layout";
 import { NailModel } from "./NailModel";
@@ -76,6 +77,7 @@ export function StageViewport() {
               ))}
               <CameraRig />
               <PaintInput registry={registry} />
+              <DecorInput registry={registry} />
               <ProbePublisher registry={registry} />
               <FirstFrame onFirstFrame={showFirstFrame} />
               <ContextWatcher onLost={loseContext} onRestored={restoreContext} onGone={giveUp} />

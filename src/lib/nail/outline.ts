@@ -173,3 +173,14 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 export function planarUV(x: number, y: number, b: Bounds): [number, number] {
   return [clamp01((x - b.minX) / (b.maxX - b.minX)), clamp01((y - b.minY) / (b.maxY - b.minY))];
 }
+
+/** Even-odd point-in-polygon test. */
+export function insidePolygon(polygon: readonly Point[], x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}

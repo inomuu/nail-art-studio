@@ -1,7 +1,14 @@
 /** Pure helpers of the editor shell. No React, no DOM access. */
 import { outline, outlineBounds } from "@/lib/nail/outline";
 import type { NailParams, ShapeId } from "@/lib/nail/types";
-import type { BackgroundId, NailId, TabId } from "@/store/types";
+import type { BackgroundId, LightingId, NailId, TabId } from "@/store/types";
+
+export const LIGHTING_LABELS: Record<LightingId, string> = {
+  soft: "Soft studio",
+  bright: "Bright beauty",
+  warm: "Warm",
+  cool: "Cool",
+};
 
 export const NAIL_NAMES: Record<NailId, string> = {
   0: "Thumb",

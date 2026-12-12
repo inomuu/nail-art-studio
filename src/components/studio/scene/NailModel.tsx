@@ -3,9 +3,11 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { Group, Mesh } from "three";
 import { acceleratedRaycast } from "three-mesh-bvh";
+import { finishMaterialProps } from "@/lib/material/props";
 import { createNailGeometry } from "@/lib/nail/geometry";
 import { useStudioStore } from "@/store";
 import type { NailId } from "@/store/types";
+import { Accessories } from "./Accessories";
 import { type Extents, NAIL_LEAN, nailCenterY, nailX, SINGLE_CENTER } from "./layout";
 import type { NailRegistry } from "./registry";
 import { usePaintTexture } from "./usePaintTexture";
@@ -23,7 +25,8 @@ export const NailModel = memo(function NailModel({ id, registry }: { id: NailId;
   const shown = useStudioStore((s) => s.mode === "five" || s.selectedNailId === id);
   const select = useSelectOnClick(id);
 
-  const { shape } = nail;
+  const { shape, finish } = nail;
+  const finishProps = useMemo(() => finishMaterialProps(finish), [finish]);
   const { length, width, curvature, tipShape, thickness } = nail.params;
   const { geometry, extents, depthCenter } = useMemo(() => {
     const created = createNailGeometry(shape, { length, width, curvature, tipShape, thickness });
@@ -82,13 +85,12 @@ export const NailModel = memo(function NailModel({ id, registry }: { id: NailId;
             onClick={shown ? select : undefined}
           >
             <meshPhysicalMaterial
+              // A new finish is a new material: flags such as `transparent` need a recompile.
+              key={finish}
               attach="material-0"
               // The polish colour is the base of the paint texture.
               map={paint}
-              roughness={0.24}
-              clearcoat={1}
-              clearcoatRoughness={0.05}
-              ior={1.5}
+              {...finishProps}
             />
             <meshPhysicalMaterial
               attach="material-1"
@@ -97,6 +99,7 @@ export const NailModel = memo(function NailModel({ id, registry }: { id: NailId;
               clearcoat={0.35}
               clearcoatRoughness={0.25}
             />
+            <Accessories nailId={id} shape={shape} params={nail.params} />
           </mesh>
         </group>
       </group>

@@ -82,8 +82,9 @@ describe("editor shell content", () => {
     expect(new Set(BACKGROUND_IDS.map((id) => BACKGROUNDS[id].label)).size).toBe(7);
   });
 
-  it("previews every later tab with distinct items", () => {
-    expect(Object.keys(PLACEHOLDER_ITEMS)).toEqual(TAB_IDS.filter((id) => id !== "shapes" && id !== "brushes"));
+  it("previews the tabs of later slices with distinct items", () => {
+    expect(Object.keys(PLACEHOLDER_ITEMS)).toEqual(["patterns", "textures"]);
+    expect(Object.keys(PLACEHOLDER_ITEMS).every((id) => TAB_IDS.includes(id as never))).toBe(true);
     for (const items of Object.values(PLACEHOLDER_ITEMS)) {
       expect(items.length).toBeGreaterThanOrEqual(7);
       expect(new Set(items).size).toBe(items.length);

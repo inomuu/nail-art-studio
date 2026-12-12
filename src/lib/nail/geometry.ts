@@ -1,5 +1,15 @@
 import * as THREE from "three";
-import { ACROSS_SEGMENTS, halfProfile, loopFromHalf, outlineBounds, planarUV, type Bounds, type Point } from "./outline";
+import {
+  ACROSS_SEGMENTS,
+  halfProfile,
+  insidePolygon,
+  loopFromHalf,
+  outline,
+  outlineBounds,
+  planarUV,
+  type Bounds,
+  type Point,
+} from "./outline";
 import { clampParam, type NailParams, type ShapeId } from "./types";
 
 export interface NailGeometryData {
@@ -21,27 +31,10 @@ const unit = ([x, y, z]: V3): V3 => {
   return [x / l, y / l, z / l];
 };
 
-/**
- * The nail is a solid: a top grid over a slightly inset outline, the same grid `thickness` lower
- * (along -Z) as the underside, and a half-elliptical wall that bulges from the inset boundary back
- * out to the true outline. The wall leaves both surfaces tangentially and shares their boundary
- * vertices, so the mesh is watertight and shades smoothly.
- */
-export function buildNailGeometryData(shape: ShapeId, params: NailParams): NailGeometryData {
+/** Height and slope of the top surface z = f(x, y) in outline coordinates (before the centring shift of y). */
+function surfaceFunctions(params: NailParams, bounds: Bounds) {
   const length = clampParam("length", params.length);
   const curvature = clampParam("curvature", params.curvature);
-  const thickness = clampParam("thickness", params.thickness);
-  const half = halfProfile(shape, params);
-  const loop = loopFromHalf(half);
-  const bounds = outlineBounds(loop);
-  const midY = length / 2;
-
-  // The inset is an affine shrink about the nail centre, so it can never fold or self-intersect,
-  // even around crisp corners and sharp points.
-  const scaleX = 1 - thickness / 2 / bounds.maxX;
-  const scaleY = 1 - thickness / 2 / midY;
-  const inset = ([x, y]: Point): Point => [x * scaleX, midY + (y - midY) * scaleY];
-
   // Top surface z = f(x, y): circular transverse C-curve plus a gentle parabolic arch along the nail.
   const radius = bounds.maxX / Math.sin(0.08 + 0.98 * curvature);
   const arch = length * (0.012 + 0.05 * curvature);
@@ -52,6 +45,59 @@ export function buildNailGeometryData(shape: ShapeId, params: NailParams): NailG
     -x / Math.sqrt(radius * radius - x * x),
     (-2 * arch * (y / length - apex)) / ((1 - apex) ** 2 * length),
   ];
+  return { height, slope };
+}
+
+/**
+ * The top surface of a nail as a function of its UV: position and unit normal in the geometry's own
+ * coordinates (the same frame as the mesh vertices). A UV outside the outline is pulled to the nail
+ * edge, so whatever is attached by UV stays on the nail when the shape changes.
+ */
+export function nailSurfaceAt(shape: ShapeId, params: NailParams, u: number, v: number): { position: V3; normal: V3 } {
+  const loop = outline(shape, params);
+  const bounds = outlineBounds(loop);
+  const { height, slope } = surfaceFunctions(params, bounds);
+  const midY = clampParam("length", params.length) / 2;
+  const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+  const tx = bounds.minX + clamp01(u) * (bounds.maxX - bounds.minX);
+  const ty = bounds.minY + clamp01(v) * (bounds.maxY - bounds.minY);
+  // Slide towards the centre line until inside the outline (a nail is star-shaped about it).
+  const at = (t: number): Point => [tx * t, midY + (ty - midY) * t];
+  let t = 1;
+  if (!insidePolygon(loop, tx, ty)) {
+    let [lo, hi] = [0, 1];
+    for (let i = 0; i < 20; i++) {
+      const mid = (lo + hi) / 2;
+      if (insidePolygon(loop, ...at(mid))) lo = mid;
+      else hi = mid;
+    }
+    t = lo;
+  }
+  const [x, y] = at(t);
+  const [dx, dy] = slope(x, y);
+  return { position: [x, y - midY, height(x, y)], normal: unit([-dx, -dy, 1]) };
+}
+
+/**
+ * The nail is a solid: a top grid over a slightly inset outline, the same grid `thickness` lower
+ * (along -Z) as the underside, and a half-elliptical wall that bulges from the inset boundary back
+ * out to the true outline. The wall leaves both surfaces tangentially and shares their boundary
+ * vertices, so the mesh is watertight and shades smoothly.
+ */
+export function buildNailGeometryData(shape: ShapeId, params: NailParams): NailGeometryData {
+  const length = clampParam("length", params.length);
+  const thickness = clampParam("thickness", params.thickness);
+  const half = halfProfile(shape, params);
+  const loop = loopFromHalf(half);
+  const bounds = outlineBounds(loop);
+  const midY = length / 2;
+  const { height, slope } = surfaceFunctions(params, bounds);
+
+  // The inset is an affine shrink about the nail centre, so it can never fold or self-intersect,
+  // even around crisp corners and sharp points.
+  const scaleX = 1 - thickness / 2 / bounds.maxX;
+  const scaleY = 1 - thickness / 2 / midY;
+  const inset = ([x, y]: Point): Point => [x * scaleX, midY + (y - midY) * scaleY];
 
   const positions: number[] = [];
   const normals: number[] = [];

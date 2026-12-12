@@ -48,15 +48,22 @@ export const createPaintSlice: StateCreator<StudioState, [], [], PaintSlice> = (
     editLayers(id, { ...current, layers }, label, mergeKey);
   }
 
-  /** Replaces each listed nail's layers with one empty layer, as a single history entry. */
+  /** Replaces each listed nail's layers with one empty layer and removes its accessories, as a single history entry. */
   function clear(ids: readonly NailId[], label: string) {
     finishActiveStroke();
-    const targets = ids.filter((id) => !isBlank(get().paint[id]));
+    const targets = ids.filter((id) => !isBlank(get().paint[id]) || get().decorations[id].length > 0);
     if (!targets.length) return;
     const edits = targets.map((id) => {
       const previous = snapshot(id);
       const { layers, activeLayerId } = blankPaint();
-      return { id, previous, next: { layers, activeLayerId }, stash: pixelStash(previous.layers.map((l) => l.id)) };
+      const accessories = get().decorations[id];
+      return {
+        id,
+        previous,
+        accessories,
+        next: { layers, activeLayerId },
+        stash: pixelStash(previous.layers.map((l) => l.id)),
+      };
     });
     get().execute({
       label,
@@ -65,12 +72,19 @@ export const createPaintSlice: StateCreator<StudioState, [], [], PaintSlice> = (
           stash.take();
           write(id, next);
         }
+        set((state) => ({
+          decorations: { ...state.decorations, ...Object.fromEntries(edits.map(({ id }) => [id, []])) },
+          selectedDecoration: edits.some(({ id }) => id === state.selectedDecoration?.nailId) ? null : state.selectedDecoration,
+        }));
       },
       revert() {
         for (const { id, previous, stash } of edits) {
           stash.restore();
           write(id, previous);
         }
+        set((state) => ({
+          decorations: { ...state.decorations, ...Object.fromEntries(edits.map(({ id, accessories }) => [id, accessories])) },
+        }));
       },
     });
   }
